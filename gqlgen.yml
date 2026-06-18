@@ -1,0 +1,37 @@
+# Configuración de gqlgen alineada al layout de la prueba.
+# Decisión Clean Architecture: los modelos generados viven en la capa de
+# delivery (NO en dominio), para que el dominio quede puro y sin acoplarse al
+# contrato GraphQL. Los resolvers mapean entre modelos GraphQL y entidades de dominio.
+
+# Esquema(s) fuente.
+schema:
+  - graph/schema.graphqls
+
+# Código ejecutable generado (server stubs).
+exec:
+  filename: internal/delivery/graphql/generated/generated.go
+  package: generated
+
+# Modelos GraphQL generados (capa de delivery, no dominio).
+model:
+  filename: internal/delivery/graphql/model/models_gen.go
+  package: model
+
+# Resolvers en un único archivo, como pide la estructura de la prueba.
+resolver:
+  layout: single-file
+  filename: internal/delivery/graphql/resolver.go
+  package: graphql
+
+# No autobindear a entidades de dominio: el mapeo es explícito en los resolvers
+# para no acoplar la capa de delivery con la de dominio.
+autobind: []
+
+# Mapeo de scalars: ID como string en Go.
+models:
+  ID:
+    model:
+      - github.com/99designs/gqlgen/graphql.ID
+  Int:
+    model:
+      - github.com/99designs/gqlgen/graphql.Int

@@ -1,0 +1,2 @@
+# Capa de dominio. La llena `go-domain-architect`:
+#   product.go  → entidad Product + interfaz ProductRepository + errores tipados

@@ -1,0 +1,39 @@
+# Contrato GraphQL de la API de productos.
+# Es la fuente de verdad del esquema: gqlgen genera el código a partir de este archivo.
+# Mantener alineado con la entidad de dominio (internal/domain/product.go).
+
+type Product {
+  id: ID!
+  name: String!
+  price: Float!
+  stock: Int!
+  createdAt: String!
+}
+
+input CreateProductInput {
+  name: String!
+  price: Float!
+  stock: Int!
+}
+
+# Update parcial: ambos campos opcionales (actualiza nombre y/o precio).
+input UpdateProductInput {
+  name: String
+  price: Float
+}
+
+type Query {
+  "Lista todos los productos."
+  products: [Product!]!
+  "Obtiene un producto por ID; null si no existe."
+  product(id: ID!): Product
+}
+
+type Mutation {
+  "Crea un producto."
+  createProduct(input: CreateProductInput!): Product!
+  "Actualiza nombre y/o precio de un producto."
+  updateProduct(id: ID!, input: UpdateProductInput!): Product!
+  "Elimina un producto; true si se eliminó."
+  deleteProduct(id: ID!): Boolean!
+}

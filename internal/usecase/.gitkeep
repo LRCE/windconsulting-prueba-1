@@ -1,0 +1,3 @@
+# Capa de use cases. La llena `go-usecase-tdd`:
+#   product_usecase.go       → casos de uso + validaciones
+#   product_usecase_test.go  → >=3 unit tests (red-green-refactor)

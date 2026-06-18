@@ -1,0 +1,3 @@
+# Capa de infraestructura (repositorios). La llena `go-repository`:
+#   memory_repository.go    → implementación in-memory de domain.ProductRepository
+#   postgres_repository.go  → implementación con PostgreSQL (pgx), intercambiable por DI
