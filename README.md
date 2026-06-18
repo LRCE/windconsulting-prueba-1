@@ -1,7 +1,7 @@
 # Products API — GraphQL + Go (Clean Architecture)
 
 > API de gestión de productos para una tienda. Construida con Go, gqlgen y Clean Architecture.
-> **Estado:** esqueleto (pendiente de implementación por los agentes — ver `docs/`).
+> Almacenamiento in-memory (default) o PostgreSQL, intercambiable por variable de entorno.
 
 ## Stack
 
@@ -23,31 +23,152 @@ graph/schema.graphqls             Contrato GraphQL (fuente de verdad)
 La **regla de dependencias** apunta hacia adentro: `delivery → usecase → domain`.
 El dominio no importa nada de las capas externas.
 
-## Cómo correr el proyecto
+## Requisitos
 
-> _Pendiente de completar por `go-docker-devops` durante la implementación._
+- **Go 1.26** (para correr en local). Para Docker, solo **Docker** con el plugin **Compose v2**.
+
+## Cómo correr el proyecto (local)
+
+Requiere Go 1.26. Por defecto usa el repositorio in-memory, así que **no necesita base de datos**.
 
 ```bash
-# Local
+# Levantar el servidor (repo in-memory por defecto, puerto 8080)
 go run ./cmd
 
-# Regenerar código GraphQL tras cambiar el schema
+# Regenerar el código GraphQL tras cambiar graph/schema.graphqls
 go run github.com/99designs/gqlgen generate
 
-# Tests
+# Correr los tests (use cases)
 go test ./...
 ```
 
-### Docker
+Con el servidor arriba:
 
-> _Pendiente: instrucciones de `docker compose up` con Postgres._
+- Playground GraphQL: <http://localhost:8080/>
+- Endpoint GraphQL: <http://localhost:8080/query>
+
+Para usar PostgreSQL en local, exportá las variables y apuntá a tu base
+(la tabla `products` se crea sola al arrancar):
+
+```bash
+REPO=postgres DATABASE_URL='postgres://USER:PASS@localhost:5432/DB?sslmode=disable' go run ./cmd
+```
+
+## Cómo correr el proyecto (Docker)
+
+Levanta la API **con PostgreSQL** de cero, en un solo comando:
+
+```bash
+docker compose up --build
+```
+
+La API espera a que la base esté `healthy` (`pg_isready`) antes de arrancar, y crea
+la tabla `products` automáticamente. Una vez arriba:
+
+- Playground GraphQL: <http://localhost:8080/>
+- Endpoint GraphQL: <http://localhost:8080/query>
+
+Para apagar todo (y borrar el volumen de datos):
+
+```bash
+docker compose down -v
+```
+
+> Si el puerto `8080` del host ya está ocupado, cambiá el mapeo del servicio `api`
+> en `docker-compose.yml` (p. ej. `"18080:8080"`).
+
+## Variables de entorno
+
+Las lee `cmd/main.go`:
+
+| Variable | Valores | Default | Descripción |
+|---|---|---|---|
+| `PORT` | número de puerto | `8080` | Puerto HTTP del servidor. |
+| `REPO` | `memory` \| `postgres` | `memory` | Implementación de repositorio (elegida por DI). |
+| `DATABASE_URL` | DSN de Postgres | _(vacío)_ | Cadena de conexión. **Obligatoria** si `REPO=postgres`. Ej.: `postgres://products:products@db:5432/products?sslmode=disable`. |
+
+En `docker-compose.yml` el servicio `api` usa `REPO=postgres` y un `DATABASE_URL`
+coherente con las credenciales del servicio `db` (usuario/clave/db `products`).
 
 ## API GraphQL
 
 | Operación | Tipo | Descripción |
 |---|---|---|
 | `products` | Query | Lista todos los productos |
-| `product(id)` | Query | Obtiene un producto por ID |
+| `product(id)` | Query | Obtiene un producto por ID (null si no existe) |
 | `createProduct(input)` | Mutation | Crea un producto |
 | `updateProduct(id, input)` | Mutation | Actualiza nombre y/o precio |
-| `deleteProduct(id)` | Mutation | Elimina un producto |
+| `deleteProduct(id)` | Mutation | Elimina un producto (true si se eliminó) |
+
+### Ejemplos
+
+Pegá estas operaciones en el playground (<http://localhost:8080/>), o usá `curl`
+contra el endpoint `/query`.
+
+**Crear un producto**
+
+```graphql
+mutation {
+  createProduct(input: { name: "Teclado", price: 49.9, stock: 10 }) {
+    id
+    name
+    price
+    stock
+    createdAt
+  }
+}
+```
+
+**Listar todos los productos**
+
+```graphql
+query {
+  products {
+    id
+    name
+    price
+    stock
+  }
+}
+```
+
+**Obtener un producto por ID**
+
+```graphql
+query {
+  product(id: "PEGAR-ID-AQUI") {
+    id
+    name
+    price
+    stock
+  }
+}
+```
+
+**Actualizar nombre y/o precio**
+
+```graphql
+mutation {
+  updateProduct(id: "PEGAR-ID-AQUI", input: { price: 59.9 }) {
+    id
+    name
+    price
+  }
+}
+```
+
+**Eliminar un producto**
+
+```graphql
+mutation {
+  deleteProduct(id: "PEGAR-ID-AQUI")
+}
+```
+
+Ejemplo equivalente con `curl`:
+
+```bash
+curl -s http://localhost:8080/query \
+  -H 'Content-Type: application/json' \
+  -d '{"query":"mutation { createProduct(input:{name:\"Teclado\",price:49.9,stock:10}) { id name price stock createdAt } }"}'
+```

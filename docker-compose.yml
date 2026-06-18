@@ -1,0 +1,41 @@
+# Levanta la API de productos contra PostgreSQL con un solo comando:
+#   docker compose up --build
+#
+# Las credenciales se pasan por variables de entorno (no van hardcodeadas en
+# el Dockerfile). El DSN de la API se arma con las mismas credenciales del
+# servicio db para que ambos servicios sean coherentes.
+
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: products
+      POSTGRES_PASSWORD: products
+      POSTGRES_DB: products
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      # La API espera a que Postgres acepte conexiones antes de arrancar.
+      test: ["CMD-SHELL", "pg_isready -U products -d products"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    # Puerto opcional para inspeccionar la base desde el host (psql, GUI).
+    ports:
+      - "5432:5432"
+
+  api:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      REPO: postgres
+      # Mismo usuario/clave/db que el servicio db; host "db" = nombre del servicio.
+      DATABASE_URL: postgres://products:products@db:5432/products?sslmode=disable
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  pgdata:

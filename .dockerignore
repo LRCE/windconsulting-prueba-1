@@ -1,0 +1,26 @@
+# Artefactos de Docker (no se necesitan dentro del build context).
+Dockerfile
+.dockerignore
+docker-compose.yml
+
+# Control de versiones y metadatos.
+.git
+.gitignore
+.gitkeep
+
+# Documentación y configuración de editor/agentes.
+README.md
+CLAUDE.md
+docs/
+.claude/
+.vscode/
+.idea/
+
+# Binarios compilados localmente.
+/server
+/out
+*.exe
+
+# Logs y temporales.
+*.log
+*.tmp
