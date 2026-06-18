@@ -17,10 +17,13 @@ model:
   filename: internal/delivery/graphql/model/models_gen.go
   package: model
 
-# Resolvers en un único archivo, como pide la estructura de la prueba.
+# Layout follow-schema: gqlgen crea resolver.go (raíz: struct Resolver con sus
+# dependencias inyectadas + helpers — lo escribimos una vez y NO se regenera) y
+# schema.resolvers.go (métodos; preserva los cuerpos al regenerar). Es el patrón
+# idiomático y estable ante `gqlgen generate`.
 resolver:
-  layout: single-file
-  filename: internal/delivery/graphql/resolver.go
+  layout: follow-schema
+  dir: internal/delivery/graphql
   package: graphql
 
 # No autobindear a entidades de dominio: el mapeo es explícito en los resolvers
