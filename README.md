@@ -74,8 +74,11 @@ Para apagar todo (y borrar el volumen de datos):
 docker compose down -v
 ```
 
-> Si el puerto `8080` del host ya está ocupado, cambiá el mapeo del servicio `api`
-> en `docker-compose.yml` (p. ej. `"18080:8080"`).
+> Si el puerto `8080` del host ya está ocupado, sobreescribilo sin tocar el compose:
+>
+> ```bash
+> API_PORT=18080 docker compose up --build
+> ```
 
 ## Variables de entorno
 
