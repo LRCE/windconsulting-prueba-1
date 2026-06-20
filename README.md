@@ -3,6 +3,23 @@
 > API de gestión de productos para una tienda. Construida con Go, gqlgen y Clean Architecture.
 > Almacenamiento in-memory (default) o PostgreSQL, intercambiable por variable de entorno.
 
+## Inicio rápido (Docker)
+
+**Requisito:** Docker con el plugin **Compose v2** (verificalo con `docker compose version`).
+Desde la raíz del proyecto, un solo comando levanta la API **con PostgreSQL**:
+
+```bash
+docker compose up --build
+```
+
+La primera vez descarga las imágenes y compila el binario (puede tardar 1–2 min). Cuando el
+log muestre el servidor escuchando, abrí el **Playground GraphQL** en <http://localhost:8080/>
+(endpoint: <http://localhost:8080/query>). Para detener y borrar los datos: `docker compose down -v`.
+
+> ¿El puerto `8080` ocupado? Usá otro sin editar archivos: `API_PORT=18080 docker compose up --build`.
+
+El detalle de servicios, variables y ejecución en local está más abajo.
+
 ## Stack
 
 - Go 1.26
